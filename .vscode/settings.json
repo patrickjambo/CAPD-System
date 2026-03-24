@@ -1,0 +1,8 @@
+{
+    "python.defaultInterpreterPath": "/home/jambo/CAPD-System/backend/python-engine/venv/bin/python",
+    "python.analysis.extraPaths": [
+        "/home/jambo/CAPD-System/backend/python-engine",
+        "/home/jambo/CAPD-System/backend/python-engine/venv/lib/python3.13/site-packages"
+    ],
+    "python-envs.pythonProjects": []
+}

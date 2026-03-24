@@ -1,0 +1,147 @@
+import re
+
+with open('/home/jambo/CAPD-System/frontend/src/App.tsx', 'r') as f:
+    text = f.read()
+
+# Fix Cover Page HTML
+cover_page = """                {/* TURNITIN EXACT RENDER WRAPPER */}
+                <div className="font-sans text-black max-w-[850px] mx-auto bg-white shadow-[0_4px_20px_rgba(0,0,0,0.1)] print:shadow-none print:max-w-none">
+
+                  {/* COVER PAGE (Summary Report) */}
+                  <div className="p-12 md:p-16" style={{ fontFamily: 'Arial, sans-serif' }}>
+                      <div className="flex justify-between text-[11px] text-gray-500 mb-12">
+                          <span>CAPD System</span>
+                          <span>{new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })}</span>
+                      </div>
+
+                      <div className="text-center mb-12">
+                          <h2 className="text-4xl font-bold tracking-tight mb-2 text-black">ORIGINALITY REPORT</h2>
+                          <p className="text-lg text-gray-600">{user.username} &bull; Document Analysis</p>
+                      </div>
+
+                      {/* Metadata Row */}
+                      <div className="grid grid-cols-2 gap-4 mb-16 text-sm text-gray-800">
+                          <div className="flex flex-col border-t border-gray-300 pt-2">
+                              <span className="text-[11px] text-gray-500 tracking-widest uppercase">Submission date</span>
+                              <span className="font-bold mt-1">{new Date().toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true })}</span>
+                          </div>
+                          <div className="flex flex-col border-t border-gray-300 pt-2">
+                              <span className="text-[11px] text-gray-500 tracking-widest uppercase">Word count</span>
+                              <span className="font-bold mt-1">{result.wordCount.toLocaleString()}</span>
+                          </div>
+                          <div className="flex flex-col border-t border-gray-300 pt-2">
+                              <span className="text-[11px] text-gray-500 tracking-widest uppercase">Submission ID</span>
+                              <span className="font-bold mt-1">{result.safeUid || 'SYS' + Date.now().toString().slice(-6)}</span>
+                          </div>
+                          <div className="flex flex-col border-t border-gray-300 pt-2">
+                              <span className="text-[11px] text-gray-500 tracking-widest uppercase">Character count</span>
+                              <span className="font-bold mt-1">{result.characterCount ? result.characterCount.toLocaleString() : (result.wordCount * 6).toLocaleString()}</span>
+                          </div>
+                          <div className="flex flex-col border-t border-gray-300 pt-2 col-span-2">
+                              <span className="text-[11px] text-gray-500 tracking-widest uppercase">File name</span>
+                              <span className="font-bold mt-1">{result.filename}</span>
+                          </div>
+                      </div>
+
+                      {/* Four Score Cards Row */}
+                      <div className="flex flex-row justify-between gap-4 mb-12 border-b border-gray-300 pb-8">
+                        <div className="flex-1 flex flex-col items-center justify-center p-6 border border-gray-200 bg-white" style={{ borderTop: `4px solid ${result.plagiarismScore < 25 ? '#2E7D32' : result.plagiarismScore < 50 ? '#F57C00' : result.plagiarismScore < 75 ? '#D84315' : '#B71C1C'}` }}>
+                          <div className="text-[11px] tracking-widest text-gray-500 font-bold mb-4">SIMILARITY INDEX</div>
+                          <div className="text-6xl font-bold" style={{ fontWeight: 'normal', color: result.plagiarismScore < 25 ? '#2E7D32' : result.plagiarismScore < 50 ? '#F57C00' : result.plagiarismScore < 75 ? '#D84315' : '#B71C1C' }}>
+                            {result.plagiarismScore}%
+                          </div>
+                        </div>
+                        <div className="flex-1 flex flex-col items-center justify-center p-4 border border-gray-200 bg-white" style={{ borderTop: `4px solid ${result.turnitin_scores?.internet < 25 ? '#2E7D32' : result.turnitin_scores?.internet < 50 ? '#F57C00' : result.turnitin_scores?.internet < 75 ? '#D84315' : '#B71C1C'}` }}>
+                          <div className="text-[10px] tracking-widest text-gray-500 font-bold mb-2">INTERNET SOURCES</div>
+                          <div className="text-4xl font-bold" style={{ fontWeight: 'normal', color: result.turnitin_scores?.internet < 25 ? '#2E7D32' : result.turnitin_scores?.internet < 50 ? '#F57C00' : result.turnitin_scores?.internet < 75 ? '#D84315' : '#B71C1C' }}>
+                            {result.turnitin_scores?.internet || 0}%
+                          </div>
+                        </div>
+                        <div className="flex-1 flex flex-col items-center justify-center p-4 border border-gray-200 bg-white" style={{ borderTop: `4px solid ${result.turnitin_scores?.publications < 25 ? '#2E7D32' : result.turnitin_scores?.publications < 50 ? '#F57C00' : result.turnitin_scores?.publications < 75 ? '#D84315' : '#B71C1C'}` }}>
+                          <div className="text-[10px] tracking-widest text-gray-500 font-bold mb-2">PUBLICATIONS</div>
+                          <div className="text-4xl font-bold" style={{ fontWeight: 'normal', color: result.turnitin_scores?.publications < 25 ? '#2E7D32' : result.turnitin_scores?.publications < 50 ? '#F57C00' : result.turnitin_scores?.publications < 75 ? '#D84315' : '#B71C1C' }}>
+                            {result.turnitin_scores?.publications || 0}%
+                          </div>
+                        </div>
+                        <div className="flex-1 flex flex-col items-center justify-center p-4 border border-gray-200 bg-white" style={{ borderTop: `4px solid ${result.turnitin_scores?.student_papers < 25 ? '#2E7D32' : result.turnitin_scores?.student_papers < 50 ? '#F57C00' : result.turnitin_scores?.student_papers < 75 ? '#D84315' : '#B71C1C'}` }}>
+                          <div className="text-[10px] tracking-widest text-gray-500 font-bold mb-2">STUDENT PAPERS</div>
+                          <div className="text-4xl font-bold" style={{ fontWeight: 'normal', color: result.turnitin_scores?.student_papers < 25 ? '#2E7D32' : result.turnitin_scores?.student_papers < 50 ? '#F57C00' : result.turnitin_scores?.student_papers < 75 ? '#D84315' : '#B71C1C' }}>
+                            {result.turnitin_scores?.student_papers || 0}%
+                          </div>
+                        </div>
+                      </div>
+
+                      <h3 className="text-sm font-bold mb-6 tracking-widest text-gray-800">PRIMARY SOURCES</h3>
+                      
+                      <div className="space-y-6 mb-12">
+                        {(!result.match_overview || result.match_overview.length === 0) ? (
+                          <div className="text-gray-500 text-sm">No primary sources matching criteria.</div>
+                        ) : (
+                          result.match_overview.map((m, idx) => (
+                            <div key={idx} className="flex gap-4">
+                              <div className="text-sm font-bold w-6 text-right" style={{ color: m.color }}>
+                                {idx + 1}
+                              </div>
+                              <div className="flex-1">
+                                <div className="text-[15px] font-bold text-gray-900 underline text-blue-800" style={{ textDecorationColor: m.color, color: m.color }}>
+                                  {m.source}
+                                </div>
+                                <div className="text-sm text-gray-500 italic mt-0.5">
+                                  {m.type}
+                                </div>
+                              </div>
+                              <div className="text-sm font-bold w-12 text-right">
+                                {m.percentage}%
+                              </div>
+                            </div>
+                          ))
+                        )}
+                      </div>
+
+                      {/* EXCLUDE SETTINGS RECORD */}
+                      <div className="text-xs text-gray-500 space-y-1 mt-12 pt-8 border-t border-gray-300">
+                          <div className="flex gap-2"><span>Exclude quotes</span> <span>{excludeQuotes ? 'On' : 'Off'}</span></div>
+                          <div className="flex gap-2"><span>Exclude bibliography</span> <span>{excludeBiblio ? 'On' : 'Off'}</span></div>
+                          <div className="flex gap-2"><span>Exclude matches</span> <span>{excludeSmallMatches ? '< 8 words' : 'Off'}</span></div>
+                      </div>
+                  </div>
+
+                  {/* DOCUMENT VIEW */}
+                  <div className="p-12 md:p-16 min-h-[1056px] text-justify text-[15px] leading-loose relative print:break-before-page border-t border-slate-200 print:border-none" style={{ fontFamily: 'Arial, sans-serif' }}>
+                      {result.sentences?.map((s, idx) => {
+                        let bgColor = 'transparent';
+                        let textColor = 'inherit';
+                        let badge = null;
+                        
+                        if (s.is_plagiarized && s.source_id) {
+                          const matchItem = result.match_overview?.find(m => m.id === s.source_id);
+                          if (matchItem) {
+                            bgColor = 'transparent';
+                            textColor = matchItem.color;
+                            badge = <sup className="font-bold text-[10px] ml-1 mr-0.5" style={{color: 'white', backgroundColor: matchItem.color, padding: '1px 3px'}}>{s.source_id}</sup>;
+                          }
+                        } else if (s.is_ai) {
+                          bgColor = `rgba(239, 68, 68, 0.15)`; 
+                          badge = <sup className="font-black text-[10px] bg-rose-500 text-white px-1 ml-1 rounded-sm shadow-sm relative -top-1 mr-1">AI</sup>;
+                        }
+
+                        return (
+                          <span key={idx} style={{ backgroundColor: bgColor, color: textColor }} className={(s.is_plagiarized || s.is_ai) ? "inline" : ""}>
+                            {badge}{s.text}{' '}
+                          </span>
+                        );
+                      })}
+                  </div>
+
+                </div>
+              </div>"""
+
+block_match = re.search(r'\{\/\* TURNITIN EXACT RENDER WRAPPER \*\/\}.*?<\/div>\s*<\/div>\s*\)\}', text, re.DOTALL)
+if block_match:
+    text = text.replace(block_match.group(0), cover_page + "\n            )}")
+else:
+    print("pattern not found")
+
+with open('/home/jambo/CAPD-System/frontend/src/App.tsx', 'w') as f:
+    f.write(text)
+

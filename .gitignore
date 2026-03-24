@@ -1,0 +1,11 @@
+venv/
+node_modules/
+__pycache__/
+*.pyc
+*.log
+capd_core.db
+*.pdf
+.env
+dist/
+build/
+.DS_Store
